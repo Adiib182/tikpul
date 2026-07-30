@@ -1019,7 +1019,18 @@ async function prosesCekMandiriWarga() {
     document.getElementById('resBlokWarga').innerText = res.blok; document.getElementById('resDetailTunggakan').innerText = res.detailBulanTunggakan;
     const tbody = document.getElementById('bodyRiwayatCekWarga'); tbody.innerHTML = "";
     if(res.riwayat.length === 0) tbody.innerHTML = '<tr><td colspan="3" class="text-muted text-center py-2">Belum ada riwayat</td></tr>';
-    else res.riwayat.forEach(i => tbody.insertAdjacentHTML('beforeend', `<tr><td>${i.bulanTahun}</td><td>Rp ${Number(i.jumlah).toLocaleString('id-ID')}</td><td>${i.status === "Lunas" ? '<span class="badge bg-success">Lunas</span>' : '<span class="badge bg-warning text-dark">Pending</span>'}</td></tr>`));
+    else res.riwayat.forEach(i => {
+      let badgeStatus = '';
+      if (i.status === "Lunas") {
+        badgeStatus = '<span class="badge bg-success">Lunas</span>';
+      } else if (i.status === "Ditolak") {
+        badgeStatus = '<span class="badge bg-danger">Ditolak</span>';
+      } else {
+        badgeStatus = '<span class="badge bg-warning text-dark">Pending</span>';
+      }
+      
+      tbody.insertAdjacentHTML('beforeend', `<tr><td>${i.bulanTahun}</td><td>Rp ${Number(i.jumlah).toLocaleString('id-ID')}</td><td>${badgeStatus}</td></tr>`);
+    });
   } catch(e) { loading.style.display = "none"; alert("Terjadi kesalahan."); }
 }
 
