@@ -545,7 +545,22 @@ body { background-color: var(--bg-light); padding: 0; margin: 0; font-family: 'S
           <div id="hasilCekMandiri" class="box-hasil-cek hidden">
             <h6 class="border-bottom pb-2 fw-bold">Hasil Analisis Blok: <span id="resBlokWarga" class="text-primary">-</span></h6>
             <div class="mb-3"><label class="small fw-bold text-danger d-block mb-1">Bulan Belum Dibayar / Tunggakan:</label><div class="p-2 border rounded bg-white text-dark small" id="resDetailTunggakan">-</div></div>
-            <div><label class="small fw-bold text-muted d-block mb-1">Riwayat Pembayaran Terakhir:</label><div class="table-responsive"><table class="table table-sm table-bordered bg-white text-center small mb-0"><thead class="table-light"><tr><th>Bulan/Thn</th><th>Nominal</th><th>Status</th></tr></thead><tbody id="bodyRiwayatCekWarga"></tbody></table></div></div>
+            <div>
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <label class="small fw-bold text-muted m-0">Riwayat Pembayaran Terakhir:</label>
+    <select id="filterTahunCekWarga" class="form-select form-select-sm w-auto border-primary" style="min-width: 120px;" onchange="renderRiwayatCekWarga()">
+      <option value="Semua">Semua Tahun</option>
+    </select>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered bg-white text-center small mb-0">
+      <thead class="table-light">
+        <tr><th>Bulan/Thn</th><th>Nominal</th><th>Status</th></tr>
+      </thead>
+      <tbody id="bodyRiwayatCekWarga"></tbody>
+    </table>
+  </div>
+</div>
           </div>
         </div>
       </div>
@@ -754,6 +769,7 @@ async function apiPost(action, payload = {}) {
 let sudahLogin = false;
 let chartInstance = null;
 const LIMIT_PER_PAGE = 20;
+let riwayatCekGlobal = [];
 let dataMasukGlobal = [], dataKeluarGlobal = [], dataKelolaGlobal = [];
 let pageMasuk = 1, pageKeluar = 1, pageKelola = 1;
 let masterWargaGlobal = [];
@@ -1016,10 +1032,62 @@ async function prosesCekMandiriWarga() {
     loading.style.display = "none";
     if(!res.sukses) { alert(res.pesan); return; }
     hasilBox.classList.remove('hidden');
-    document.getElementById('resBlokWarga').innerText = res.blok; document.getElementById('resDetailTunggakan').innerText = res.detailBulanTunggakan;
-    const tbody = document.getElementById('bodyRiwayatCekWarga'); tbody.innerHTML = "";
-    if(res.riwayat.length === 0) tbody.innerHTML = '<tr><td colspan="3" class="text-muted text-center py-2">Belum ada riwayat</td></tr>';
-    else res.riwayat.forEach(i => {
+    
+    document.getElementById('resBlokWarga').innerText = res.blok; 
+    document.getElementById('resDetailTunggakan').innerText = res.detailBulanTunggakan;
+    
+    // Simpan data riwayat ke variabel global agar bisa difilter lokal
+    riwayatCekGlobal = res.riwayat;
+    
+    // Buat opsi otomatis pada Dropdown berdasarkan tahun yang tersedia di data
+    const selTahun = document.getElementById('filterTahunCekWarga');
+    selTahun.innerHTML = '<option value="Semua">-- Semua Tahun --</option>';
+    
+    let tahunUnik = new Set();
+    riwayatCekGlobal.forEach(i => {
+      let match = i.bulanTahun.match(/\d{4}/); // Ambil 4 angka (Tahun) dari string "Januari 2026"
+      if (match) tahunUnik.add(match[0]);
+    });
+    
+    // Urutkan tahun dari yang terbaru
+    let arrTahun = Array.from(tahunUnik).sort((a, b) => b - a);
+    arrTahun.forEach(t => {
+      selTahun.appendChild(new Option("Tahun " + t, t));
+    });
+
+    // Otomatis pilih tahun saat ini jika ada
+    const thnSkg = new Date().getFullYear().toString();
+    if (arrTahun.includes(thnSkg)) {
+      selTahun.value = thnSkg;
+    } else if (arrTahun.length > 0) {
+      selTahun.value = arrTahun[0]; // Jika tidak ada tahun ini, pilih tahun terbaru
+    }
+
+    // Tampilkan isi tabel
+    renderRiwayatCekWarga();
+
+  } catch(e) { 
+    loading.style.display = "none"; 
+    alert("Terjadi kesalahan sistem saat mengambil data."); 
+  }
+}
+
+// Fungsi baru khusus untuk me-render / menampilkan isi tabel saat tahun di-filter
+function renderRiwayatCekWarga() {
+  const tbody = document.getElementById('bodyRiwayatCekWarga'); 
+  tbody.innerHTML = "";
+  const filterThn = document.getElementById('filterTahunCekWarga').value;
+  
+  // Lakukan filter data sesuai tahun yang dipilih pada dropdown
+  let dataTampil = riwayatCekGlobal;
+  if (filterThn !== "Semua") {
+    dataTampil = riwayatCekGlobal.filter(i => i.bulanTahun.includes(filterThn));
+  }
+  
+  if (dataTampil.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="3" class="text-muted text-center py-2">Belum ada riwayat pembayaran di tahun ini.</td></tr>';
+  } else {
+    dataTampil.forEach(i => {
       let badgeStatus = '';
       if (i.status === "Lunas") {
         badgeStatus = '<span class="badge bg-success">Lunas</span>';
@@ -1031,7 +1099,7 @@ async function prosesCekMandiriWarga() {
       
       tbody.insertAdjacentHTML('beforeend', `<tr><td>${i.bulanTahun}</td><td>Rp ${Number(i.jumlah).toLocaleString('id-ID')}</td><td>${badgeStatus}</td></tr>`);
     });
-  } catch(e) { loading.style.display = "none"; alert("Terjadi kesalahan."); }
+  }
 }
 
 async function bikinOpsiTahunOtomatis() {
