@@ -399,7 +399,7 @@ body { background-color: var(--bg-light); padding: 0; margin: 0; font-family: 'S
             <button class="nav-link w-100 text-start" id="tabPolling" onclick="bukaHalaman('polling')">🗳️ Polling</button>
           </li>
           <li class="nav-item mb-2">
-            <button class="nav-link w-100 text-start" id="tabSecurity" onclick="bukaHalaman('security')">🛡️ Jadwal Security</button>
+            <button class="nav-link w-100 text-start" id="tabSecurity" onclick="bukaHalaman('security')">🛡️ Absensi Security</button>
           </li>
           <li class="nav-item">
             <button class="nav-link w-100 text-start" id="tabAdmin" onclick="bukaHalaman('admin')">🔒 Admin</button>
@@ -574,27 +574,27 @@ body { background-color: var(--bg-light); padding: 0; margin: 0; font-family: 'S
       </div>
       <!-- HALAMAN SECURITY BARU -->
       <div id="halamanSecurity" class="card-custom hidden">
-        <h5 class="text-center fw-bold mb-1 text-dark">Jadwal & Kontak Security</h5>
-        <p class="text-center text-muted small mb-3">Menampilkan jadwal shift penjagaan untuk bulan ini.</p>
+        <h5 class="text-center fw-bold mb-1 text-dark">Absensi & Kontak Security</h5>
+        <p class="text-center text-muted small mb-3">Menampilkan shift penjagaan.</p>
         
         <!-- KOTAK INFO KONTAK SECURITY -->
         <div class="row g-2 mb-3 text-center">
           <div class="col-4">
             <div class="p-2 border rounded bg-light shadow-sm">
-              <span class="d-block fw-bold text-primary">👮‍♂️ Nur</span>
-              <a href="https://wa.me/6282125921664" target="_blank" class="text-decoration-none small text-success fw-bold">📞 0821-2592-1664</a>
+              <span class="d-block fw-bold text-primary">👮‍♂️ Fad</span>
+              <a href="https://wa.me/6285771701195" target="_blank" class="text-decoration-none small text-success fw-bold">📞 0857-7170-1195</a>
             </div>
           </div>
           <div class="col-4">
             <div class="p-2 border rounded bg-light shadow-sm">
-              <span class="d-block fw-bold text-primary">👮‍♂️ Hendra</span>
-              <a href="https://wa.me/62895400461234" target="_blank" class="text-decoration-none small text-success fw-bold">📞 0895-4004-61234</a>
+              <span class="d-block fw-bold text-primary">👮‍♂️ Zein</span>
+              <a href="https://wa.me/6285890906377" target="_blank" class="text-decoration-none small text-success fw-bold">📞 0858-9090-6377</a>
             </div>
           </div>
           <div class="col-4">
             <div class="p-2 border rounded bg-light shadow-sm">
-              <span class="d-block fw-bold text-primary">👮‍♂️ Jangkung</span>
-              <a href="https://wa.me/6285817581203" target="_blank" class="text-decoration-none small text-success fw-bold">📞 0858-1758-1203</a>
+              <span class="d-block fw-bold text-primary">👮‍♂️ Alan</span>
+              <a href="https://wa.me/62881024545873" target="_blank" class="text-decoration-none small text-success fw-bold">📞 0881-0245-45873</a>
             </div>
           </div>
         </div>
@@ -605,10 +605,11 @@ body { background-color: var(--bg-light); padding: 0; margin: 0; font-family: 'S
           <table class="table table-sm table-bordered table-striped align-middle small mb-0 bg-white" id="tabelSecurity" style="display: none;">
             <thead class="table-dark sticky-top">
               <tr>
-                <th class="text-center">Tanggal</th>
-                <th class="text-center">Shift 1</th>
-                <th class="text-center">Shift 2</th>
-                <th class="text-center text-danger">Libur / Off</th>
+                <th class="text-center">Waktu</th>
+                <th class="text-center">Nama</th>
+                <th class="text-center">Status</th>
+                <th class="text-center">Shift</th>
+                <th class="text-center">Foto</th>
               </tr>
             </thead>
             <tbody id="bodySecurity" class="text-center"></tbody>
@@ -745,7 +746,7 @@ body { background-color: var(--bg-light); padding: 0; margin: 0; font-family: 'S
 // ==============================================================
 // KONFIGURASI PENTING (Kode JS tidak ada yang diubah fungsinya)
 // ==============================================================
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbww92thzSXi9qxuwpB6yoP7_L4sCwQtHE2789s_WHWkQrrC9pbIBXaPm7YeH-wQisFw/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwgC1G4eI8qTRp4oRFDc39PeL7uZ1kXMF0jgC53fAMonDonAH7P2ulu3evC8O_UvT8i/exec";
 const PASSWORD_ADMIN = "admin123";
 const PASSWORD_WARGA = "TPS";
 
@@ -1555,17 +1556,22 @@ async function muatJadwalSecurity() {
     const tbody = document.getElementById('bodySecurity');
     
     if (data.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">Belum ada data jadwal untuk bulan ini.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">Belum ada data absensi.</td></tr>';
       return;
     }
 
     data.forEach(item => {
+      let badgeStatus = item.status.toLowerCase().includes('masuk') ? 'bg-success' : 'bg-warning text-dark';
+      
       tbody.insertAdjacentHTML('beforeend', `
         <tr>
-          <td class="text-nowrap fw-bold">${item.tanggal}</td>
-          <td><span class="badge bg-primary px-2 py-1">${item.shift1}</span></td>
-          <td><span class="badge bg-info text-dark px-2 py-1">${item.shift2}</span></td>
-          <td><span class="badge bg-danger px-2 py-1">${item.libur}</span></td>
+          <td class="text-nowrap fw-bold" style="font-size: 11px;">${item.waktu}</td>
+          <td class="fw-bold text-primary">${item.nama}</td>
+          <td><span class="badge ${badgeStatus} px-2 py-1">${item.status}</span></td>
+          <td style="font-size: 11px;">${item.shift}</td>
+          <td>
+            <a href="${item.foto}" target="_blank" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 10px;">Lihat</a>
+          </td>
         </tr>
       `);
     });
